@@ -249,10 +249,11 @@ test('each section size gets its composition', () => {
   assert.equal(M.rowsThatFit([], 321), 0);
 });
 
-test('the package ships only the view, the connector and its own artwork', () => {
+test('the package ships only the view, the connector, its icons and Unraid’s logo', () => {
   const view = readFileSync(pluginDir('unraid') + '/view/index.html', 'utf8');
   assert.match(view, /<body class="dl-surface">/);
-  assert.doesNotMatch(view, /unraid\.svg|snapshot\.js|catalog-icons/);
+  assert.match(view, /<img class="brand-logo" src="unraid\.svg"/, 'the header shows Unraid’s logo, as the bundled widget did');
+  assert.doesNotMatch(view, /snapshot\.js|catalog-icons/);
   const css = readFileSync(pluginDir('unraid') + '/view/style.css', 'utf8');
   assert.match(css, /body\.dl-surface\{font:inherit;/, 'the kit’s body font would otherwise win over the root’s');
   assert.doesNotMatch(css, /px-scale|animation:|@keyframes/);

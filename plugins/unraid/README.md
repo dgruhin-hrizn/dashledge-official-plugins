@@ -75,11 +75,12 @@ After a failure a read tries again at its own interval (at most 30 s) three time
 
 ## Credits
 
-Container icons are from [Simple Icons](https://simpleicons.org), under CC0 (`view/icons/Simple-Icons-LICENSE.md`). The plugin's icon and header mark are drawn for Dashledge.
+Container icons and the Unraid logo (`icon.svg`, `view/unraid.svg`) are from [Simple Icons](https://simpleicons.org), under CC0 (`view/icons/Simple-Icons-LICENSE.md`).
 
 Unraid is a trademark of Lime Technology, Inc. This plugin is not made by or affiliated with Lime Technology or the Unraid Management Agent's authors.
 
 ## Changes
 
+- **1.0.2:** Unraid's own logo is back in the header and the Plugin Directory, as in the bundled widget.
 - **1.0.1:** The Docker list shows only the rows that fit whole. At the full Edge its last row no longer runs under the **Highest CPU usage** line; tap **Docker** for every container.
 - **1.0.0:** First release. It replaces the Unraid widget built into Dashledge, with the same design, and reads the Unraid Management Agent through a connector instead of a collector. Container icons come from a bundled set, not the server.

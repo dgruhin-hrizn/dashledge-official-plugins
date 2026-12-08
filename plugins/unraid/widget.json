@@ -3,7 +3,7 @@
   "id": "plugin.dashledge.unraid",
   "title": "Unraid",
   "description": "Your Unraid server’s array, disk health and running containers, with CPU, memory, disk I/O and network trends.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "category": "Servers & storage",
   "icon": "icon.svg",
   "license": "MIT",
