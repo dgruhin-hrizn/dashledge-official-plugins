@@ -59,7 +59,7 @@ const M = model();
 test('the manifest is a first-party plugin with a ComfyUI type and a paired Host Helper type', () => {
   const m = manifest('comfyui');
   assert.equal(m.id, 'plugin.dashledge.comfyui');
-  assert.equal(m.version, '1.0.1');
+  assert.equal(m.version, '1.0.2');
   assert.equal(m.minAppVersion, '0.44.0', 'the pairing code field arrived in 0.44.0');
   assert.ok(m.description.length <= 140);
   assert.deepEqual(m.sources.types.map(t => t.id), ['comfyui', 'helper'], 'a connection without a type is ComfyUI, the first');

@@ -93,10 +93,11 @@ ComfyUI has both, and so does this plugin, each with its own colours. **Appearan
 
 ## Credits
 
-The colours are ComfyUI's, taken from its frontend's published design tokens (`comfyui-frontend-package` 1.59.15); `view/style.css` lists each. The type is the system font, as in ComfyUI. The plugin's icon and drawings are its own. This plugin is not made by or affiliated with Comfy Org or the ComfyUI project.
+The colours are ComfyUI's, taken from its frontend's published design tokens (`comfyui-frontend-package` 1.59.15); `view/style.css` lists each. The type is the system font, as in ComfyUI. The ComfyUI logo (`icon.svg`, `view/comfy-icon.svg`), the NVIDIA wordmark (`view/nvidia.svg`, and `view/nvidia-light.svg` with dark text for light mode), the CUDA badge (`view/cuda.jpg`) and the Apple mark (a character Apple's fonts draw, shown only on a Mac) are carried over from Dashledge's bundled ComfyUI widget, and are trademarks of Comfy Org, NVIDIA and Apple. The workflow drawing is the plugin's own. This plugin is not made by or affiliated with Comfy Org, the ComfyUI project, NVIDIA or Apple.
 
 ## Changes
 
+- **1.0.2:** The bundled widget's logos are back: ComfyUI's logo in the header and the Plugin Directory, NVIDIA's wordmark and the CUDA badge on an NVIDIA GPU, and Apple's mark on Apple silicon (on a Mac; elsewhere the panel says Apple).
 - **1.0.1:** The GPU's runtime line (device, allocator, Torch, temperature, power) stays on one line and ends
   with an ellipsis when it doesn't fit, so it no longer pushes the Host RAM row out of the card.
 - **1.0.0:** First release, replacing Dashledge's bundled ComfyUI widget. GPU load now comes from Dashledge Host Helper,

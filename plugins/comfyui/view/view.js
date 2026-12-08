@@ -181,7 +181,9 @@
   function applePanel(w, d, load, gpu) {
     const a = M.appleSilicon(w.apple, w.hardware, d, gpu), panel = el('section', 'accelerator'), head = el('div', 'accelerator-head');
     panel.dataset.vendor = 'Apple';
-    head.append(el('b', 'gpu-vendor', 'Apple'));
+    // The Apple mark is a character only Apple's fonts draw: elsewhere the panel names Apple.
+    if (/Mac/.test(navigator.platform)) { const mark = el('span', 'apple-mark', '\uf8ff'); mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', 'Apple'); head.append(mark); }
+    else head.append(el('b', 'gpu-vendor', 'Apple'));
     if (a.os) head.append(el('span', 'apple-os', a.os));
     head.append(el('span', 'metal-badge', a.metal));
     if (load) head.append(load);
@@ -199,8 +201,15 @@
     if (String(d.type).toLowerCase() === 'mps' || /^mps$/i.test(String(d.name || '').trim())) return applePanel(w, d, load, gpu);
     const a = M.accelerator(d, w.hardware), panel = el('section', 'accelerator'), head = el('div', 'accelerator-head');
     panel.dataset.vendor = a.vendor;
-    if (a.vendor) head.append(el('b', 'gpu-vendor', a.vendor));
-    if (a.backend) head.append(el('span', 'backend-badge', a.backend));
+    // NVIDIA and CUDA show their own marks, as the bundled widget did; the others their names.
+    if (a.vendor === 'NVIDIA') { const logo = el('span', 'nvidia'); logo.setAttribute('role', 'img'); logo.setAttribute('aria-label', 'NVIDIA'); head.append(logo); }
+    else if (a.vendor) head.append(el('b', 'gpu-vendor', a.vendor));
+    if (a.backend === 'CUDA') {
+      const badge = el('span', 'cuda-badge'), logo = el('img');
+      logo.alt = 'CUDA'; logo.src = 'cuda.jpg'; logo.onerror = () => logo.remove();
+      badge.append(el('span', '', 'CUDA'), logo); head.append(badge);
+    }
+    else if (a.backend) head.append(el('span', 'backend-badge', a.backend));
     if (load) head.append(load);
     panel.append(head, el('h3', '', a.model));
     const metadata = [a.index != null ? 'Device ' + a.index : null, a.allocator, w.hardware?.torch ? 'Torch ' + w.hardware.torch : null, ...extras(gpu)].filter(Boolean);

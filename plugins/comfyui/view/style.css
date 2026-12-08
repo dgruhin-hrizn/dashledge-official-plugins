@@ -18,7 +18,8 @@
    The ink-on-plum shades between them (#302637 headings, #534458 lines, #42344a buttons) are the
    bundled widget's, mixed from ink and plum.
    Vendor colours in the hardware bay identify the GPU's maker (NVIDIA green, AMD red, Intel
-   blue, Apple's grey and spectrum); no vendor logo is drawn, only its name.
+   blue, Apple's grey and spectrum). NVIDIA, CUDA and Apple show their own marks, as the bundled
+   widget did; AMD and Intel show their names.
    Type: ComfyUI's frontend uses Inter (OFL) for its own chrome; this view keeps the bundled
    widget's system stack, which Dashledge's kit also uses. */
 :root {
@@ -113,7 +114,7 @@ meter::-webkit-meter-optimum-value { background:var(--cf-lavender) }
 }
 .gpu-load b {font:650 .58em/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}
 .accelerator-head .gpu-load {margin-left:auto}
-:is(.backend-badge,.metal-badge) + .gpu-load {margin-left:0}
+:is(.cuda-badge,.backend-badge,.metal-badge) + .gpu-load {margin-left:0}
 .hw-meter > :first-child {white-space:nowrap}
 .track.indeterminate i {width:34%!important;transform:translateX(95%);transition:none}
 @media(prefers-reduced-motion:no-preference) {
@@ -143,6 +144,11 @@ meter::-webkit-meter-optimum-value { background:var(--cf-lavender) }
 .accelerator[data-vendor="Apple"] .hw-meter[data-kind=unified] meter::-webkit-meter-optimum-value {background:#64d2ff}
 .accelerator[data-vendor="Apple"] .hw-meter[data-kind=gpu] meter::-webkit-meter-optimum-value {background:#bf5af2}
 .gpu-vendor {color:var(--hardware);font-weight:750}
+.nvidia { width:5.7em;height:1.15em;flex:none;background:url(nvidia.svg) center / cover no-repeat }
+[data-mode=light] .nvidia { background-image:url(nvidia-light.svg) }  /* its wordmark is white */
+.cuda-badge { margin-left:auto;position:relative;display:grid;place-items:center;color:#d9edba;font:700 .67em ui-monospace,Menlo,monospace;min-width:4.5em;height:2.2em }
+.cuda-badge img { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#242824 }
+.apple-mark {font:1.7em/1 -apple-system,"SF Pro Display","SF Pro",system-ui;color:#f5f5f7;margin-top:-.16em}
 .backend-badge {margin-left:auto;padding:.2em .5em;border:1px solid currentColor;border-radius:.3em;color:var(--hardware);font:650 .7em ui-monospace,Menlo,monospace}
 
 /* Smaller sections. view/model.js picks html[data-layout] from the section's size in reference px:
@@ -259,7 +265,7 @@ main[data-count="2"] .expand { display:block }
 [data-mode=light] .accelerator[data-vendor="Intel"] { --hardware:#1677b8;background:#e8f2f9 }
 [data-mode=light] .accelerator[data-vendor=""] { --hardware:#5e5672;background:#f0eef4 }
 [data-mode=light] .accelerator[data-vendor="Apple"] { --hardware:#0071e3;background:#f2f2f7;border-left-color:#8e8e93 }
-[data-mode=light] .accelerator[data-vendor="Apple"] :is(.chip-family,.apple-os) { color:#1d1d1f }
+[data-mode=light] .accelerator[data-vendor="Apple"] :is(.chip-family,.apple-os,.apple-mark) { color:#1d1d1f }
 [data-mode=light] .accelerator[data-vendor="Apple"] .runtime { color:#6e6e73 }
 [data-mode=light] .accelerator[data-vendor="Apple"] .hw-meter { color:#1d1d1f }
 [data-mode=light] .accelerator[data-vendor="Apple"] .hw-meter meter::-webkit-meter-bar { background:#d2d2d7 }
