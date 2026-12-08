@@ -254,8 +254,14 @@ test('the stylesheet sizes with the kit and keeps gradients off moving parts', (
   const fixed = css.replace(/@media[^{]*\{/g, '').match(/(?<![\w.#-])(\d*\.?\d+)px\b/g) || [];
   assert.deepEqual(fixed.filter(v => !['0px', '1px'].includes(v) && !css.includes('calc(' + v + '*var(--dl-scale))')), []);
   assert.match(css, /body,body\.dl-surface\{[^}]*font:inherit;color:inherit;background:#0c1113/, 'the kit’s surface can’t override the view’s type or colours');
-  for (const selector of ['.card:after', '.playback', '#rail', '#weekly', '.ticker-window'])
-    assert.doesNotMatch(css.slice(css.indexOf(selector + '{')).split('}')[0], /gradient/, selector);
+  // Every rule whose selector list is just this selector.
+  const rule = selector => [...css.matchAll(new RegExp('(?:^|[}\\s])' + selector.replace(/[.:#]/g, '\\$&') + '\\{([^}]*)', 'g'))].map(m => m[1]).join(';');
+  for (const selector of ['.card:after', '.playback', '#rail', '#weekly', '.avatar', '.ticker-window', '.ticker-frame:before', '.ticker-frame:after'])
+    assert.doesNotMatch(rule(selector), /gradient|mask/, selector);
+  // Their gradients are pictures view.js paints once, over the page's solid colour.
+  assert.match(css, /body,body\.dl-surface\{[^}]*background:#0c1113;background-image:var\(--emby-art-page,none\)/);
+  for (const [selector, name] of [['.card:after', 'scrim'], ['.playback', 'playback'], ['#rail', 'rail'], ['#weekly', 'weekly'], ['.avatar', 'avatar'], ['.ticker-frame:before', 'fade-start'], ['.ticker-frame:after', 'fade-end']])
+    assert.match(rule(selector), new RegExp('var\\(--emby-art-' + name + '\\b'), selector);
   const own = [...css.matchAll(/--([a-z][\w-]*):/g)].map(m => m[1]).filter(n => !n.startsWith('emby-'));
   assert.deepEqual(own, [], 'the view’s own properties start with --emby-');
 });

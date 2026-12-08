@@ -3,7 +3,7 @@
   "id": "plugin.dashledge.emby",
   "title": "Emby",
   "description": "Who's watching on your Emby server, with posters, stream detail, the week's most watched and what was recently added.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "category": "Music & media",
   "icon": "icon.svg",
   "license": "MIT",

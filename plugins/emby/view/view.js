@@ -304,7 +304,9 @@
   }
   // The connection's name, else the name Emby reports, else the address's host.
   function serverName(){return D?.displayName(value('info')?.ServerName)||value('info')?.ServerName||'your server'}
-  function draw(force=false){
+  // Every draw ends by painting the backdrops again; each one repaints only when its size moved.
+  function draw(force=false){render(force);paintBackdrops();}
+  function render(force){
     const stale=sample && Date.now()-sample.at>25000;
     const next=[selected,sample?.at,stale,stopped].join('|');
     if(!force && signature===next)return;
@@ -373,10 +375,118 @@
     wall.classList.toggle('carousel',next.carousel);
     return true;
   }
+  // ---- Backdrops ----
+  // The page glow sits behind the breathing status dot and the endlessly scrolling ticker; the
+  // card scrim and the playback bar slide with the carousel and sit under the playing label's
+  // glow; the rail and the week's ranking sit under the ranking's entrance. Inside Dashledge a
+  // CSS gradient there is painted again with everything that moves over it, slowly enough to
+  // stall the view, so these gradients are painted here once into pictures the stylesheet lays
+  // under them (--emby-art-*), from the --emby-* stops the stylesheet declares. The ticker's edge
+  // fades are pictures of the page at the fade's place, laid over the ticker's still frame, not a
+  // mask on the moving strip. Each picture is painted again only when its size, its place or the
+  // colours change.
+  let palette;
+  const painted={};
+  function rgba(token){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return null;
+    ctx.fillStyle=getComputedStyle(root).getPropertyValue(token).trim()||'transparent';
+    ctx.fillRect(0,0,1,1);
+    const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+    return {r,g,b,a:a/255};
+  }
+  const tone=({r,g,b,a},alpha=a)=>'rgba('+r+','+g+','+b+','+alpha+')';
+  function colours(){
+    if(palette)return palette;
+    const names=['page','glow','scrim','playback-from','playback-to','rail-from','rail-to','weekly-from','weekly-to','sleeve-from','sleeve-to'];
+    const read=names.map(name=>rgba('--emby-'+name));
+    if(read.some(c=>!c))return null;
+    palette=Object.fromEntries(names.map((name,i)=>[name,read[i]]));
+    palette.key=read.map(c=>tone(c)).join(' ');
+    return palette;
+  }
+  // CSS's `radial-gradient(ellipse at X Y, colour, transparent STOP)`: farthest-corner, with the
+  // aspect ratio closest-side would give.
+  function ellipse(ctx,w,h,fx,fy,colour,stop){
+    const cx=fx*w, cy=fy*h;
+    const sideX=Math.min(Math.abs(cx),Math.abs(w-cx)), sideY=Math.min(Math.abs(cy),Math.abs(h-cy));
+    const k=sideX>0&&sideY>0?sideX/sideY:1;
+    let far=-1, radius=0;
+    for(const [x,y] of [[0,0],[w,0],[0,h],[w,h]]){
+      const d=Math.hypot(x-cx,y-cy);
+      if(d>far){far=d;radius=Math.hypot((x-cx)/k,y-cy);}
+    }
+    ctx.save();ctx.translate(cx,cy);ctx.scale(k,1);
+    const gradient=ctx.createRadialGradient(0,0,0,0,0,radius);
+    gradient.addColorStop(0,tone(colour));gradient.addColorStop(stop,tone(colour,0));
+    ctx.fillStyle=gradient;ctx.fillRect(-cx/k,-cy,w/k,h);
+    ctx.restore();
+  }
+  // CSS's `linear-gradient(DEGdeg, …)`.
+  function linear(ctx,w,h,degrees,stops){
+    const angle=degrees*Math.PI/180, dx=Math.sin(angle), dy=-Math.cos(angle);
+    const half=(Math.abs(w*dx)+Math.abs(h*dy))/2;
+    const gradient=ctx.createLinearGradient(w/2-dx*half,h/2-dy*half,w/2+dx*half,h/2+dy*half);
+    for(const [at,colour,alpha] of stops)gradient.addColorStop(at,tone(colour,alpha));
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+  }
+  // The page as the old widget drew it: radial-gradient(ellipse at 4% -30%, glow, transparent 60%)
+  // over the page colour, for a page pw × ph, from its point (x, y) on.
+  function page(ctx,c,scale,pw,ph,x=0,y=0){
+    ctx.save();ctx.scale(scale,scale);ctx.translate(-x,-y);
+    ctx.fillStyle=tone(c.page);ctx.fillRect(0,0,pw,ph);
+    ellipse(ctx,pw,ph,.04,-.3,c.glow,.6);
+    ctx.restore();
+  }
+  // A picture width × height CSS pixels, at most 640 pixels across: a smooth gradient loses nothing
+  // at a lower resolution; the browser stretches it back. Returns its URL, or nothing when the
+  // same picture is already up.
+  function backdrop(name,width,height,key,paint,most=640){
+    if(!(width>0 && height>0))return;
+    const shrink=Math.min(1,most/Math.max(width,height));
+    const w=Math.max(1,Math.round(width*shrink)), h=Math.max(1,Math.round(height*shrink));
+    const stamp=w+'x'+h+'|'+key;
+    if(painted[name]===stamp)return;
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    paint(ctx,w,h,w/width);
+    painted[name]=stamp;
+    return 'url('+canvas.toDataURL('image/png')+')';
+  }
+  const rectOf=node=>node&&node.getClientRects().length?node.getBoundingClientRect():null;
+  function paintBackdrops(){
+    const c=colours();
+    if(!c)return;
+    let url;
+    const body=rectOf(document.body), card=rectOf(wall.querySelector('.card')), bar=rectOf(wall.querySelector('.card .playback'));
+    const rail=rectOf(document.querySelector('#rail')), rank=rectOf(weekly), frame=document.querySelector('.ticker-frame');
+    if(body&&(url=backdrop('page',body.width,body.height,c.key,(ctx,w,h,scale)=>page(ctx,c,scale,body.width,body.height))))root.style.setProperty('--emby-art-page',url);
+    if(card&&(url=backdrop('scrim',card.width,card.height,c.key,(ctx,w,h)=>linear(ctx,w,h,95,[[0,c.scrim,.19],[.49,c.scrim,.62],[1,c.scrim,.88]]))))root.style.setProperty('--emby-art-scrim',url);
+    if(bar&&(url=backdrop('playback',bar.width,bar.height,c.key,(ctx,w,h)=>linear(ctx,w,h,90,[[0,c['playback-from']],[1,c['playback-to']]]))))root.style.setProperty('--emby-art-playback',url);
+    if(rail&&(url=backdrop('rail',rail.width,rail.height,c.key,(ctx,w,h)=>linear(ctx,w,h,160,[[0,c['rail-from']],[1,c['rail-to']]]))))root.style.setProperty('--emby-art-rail',url);
+    if(rank&&(url=backdrop('weekly',rank.width,rank.height,c.key,(ctx,w,h)=>linear(ctx,w,h,110,[[0,c['weekly-from']],[1,c['weekly-to']]]))))root.style.setProperty('--emby-art-weekly',url);
+    // Every avatar is a circle, so one square picture serves them all.
+    if((url=backdrop('avatar',64,64,c.key,(ctx,w,h)=>linear(ctx,w,h,150,[[0,c['sleeve-from']],[1,c['sleeve-to']]]))))root.style.setProperty('--emby-art-avatar',url);
+    const edge=rectOf(frame);
+    if(!body || !edge)return;
+    const em=Number.parseFloat(getComputedStyle(frame).fontSize)||16;
+    const fade=(name,x,width,opaqueAt)=>{
+      const y=edge.top-body.top, key=c.key+'|'+[x,y,width,edge.height,body.width,body.height].map(Math.round).join(',');
+      return backdrop(name,width,edge.height,key,(ctx,w,h,scale)=>{
+        page(ctx,c,scale,body.width,body.height,x,y);
+        ctx.globalCompositeOperation='destination-in';
+        linear(ctx,w,h,90,[[0,c.page,opaqueAt?0:1],[1,c.page,opaqueAt?1:0]]);
+      },64);
+    };
+    if((url=fade('fade-start',edge.left-body.left,.5*em,0)))root.style.setProperty('--emby-art-fade-start',url);
+    if((url=fade('fade-end',edge.right-body.left-.7*em,.7*em,1)))root.style.setProperty('--emby-art-fade-end',url);
+  }
   let resizeTimer;
   new ResizeObserver(()=>{
     clearTimeout(resizeTimer);
-    resizeTimer=setTimeout(()=>{if(measure()){stopGlide();syncAdvance();}},60);
+    resizeTimer=setTimeout(()=>{if(measure()){stopGlide();syncAdvance();}paintBackdrops();},60);
   }).observe(root);
   // Whole-widget states: no server chosen, or nothing read yet because Emby refused the key
   // or didn't answer. With data on screen, failures show in the header with Retry instead.
@@ -415,7 +525,7 @@
     if(reply?.error&&!reply.data){stopped=String(reply.error);draw(true);return;}
     if(reply?.data){stopped='';sample=reply.data;draw();}
   });
-  D?.subscribe(()=>{if(sample)draw(true)});
+  D?.subscribe(()=>{palette=undefined;if(sample)draw(true);else paintBackdrops();});
   // Every 5 seconds: rotate the week's ranking and notice when readings stop coming.
   function refresh(){
     if(document.hidden)return;

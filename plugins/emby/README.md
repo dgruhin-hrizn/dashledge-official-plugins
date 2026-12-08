@@ -4,9 +4,9 @@ Who's watching on your [Emby Server](https://emby.media/) right now and how each
 
 ## What it shows
 
-It keeps the design of the Emby widget that shipped built into Dashledge: Dashledge's own layout in Emby's green, dark whatever Dashledge's theme is, as the built-in widget was.
+It keeps the design of the Emby widget that shipped built into Dashledge: Dashledge's own layout in Emby's greens, dark whatever Dashledge's theme is, with the built-in widget's green diamond and **emby** wordmark in the header and its gradients: the green glow at the top of the page, the shaded cards, playback bars, rail and ranking, and the ticker's faded edges. The gradients behind anything that moves every frame (the breathing status dot, the scrolling ticker, the gliding cards and the ranking's entrance) are painted once into pictures, so nothing that moves ever repaints a gradient.
 
-- **Header:** the mark, **Now playing**, how many streams play, the server's name, version and **Restart pending** when Emby wants one, and the status: **Live**, **Last reading** when readings stop coming, or the failing section and why, with **Retry**.
+- **Header:** the green diamond and **emby**, **Now playing**, how many streams play, the server's name, version and **Restart pending** when Emby wants one, and the status: **Live**, **Last reading** when readings stop coming, or the failing section and why, with **Retry**.
 - **The poster wall:** a card per playing or paused session, over the item's backdrop: the poster (the series' for an episode), **Playing** or **Paused**, the title and episode, who is watching on which app and device, and the time over a green progress bar. Up to three cards share the full Edge; more glide past one at a time every 5 seconds, or with the arrows.
 - **Playback details:** tap a card for the item's ratings, genres and overview, and how it streams: the device and app version, the container and bitrate with Emby's method (Direct play, Direct stream, Remux or Transcode), and the video and audio tracks with whether each is copied or transcoded. It returns to the wall after 15 seconds untouched, or with **All posters**.
 - **The rail:** the estimated bitrate of everything playing, with a five-minute trend, and how many sessions direct play, transcode or are paused; the running scheduled task and its progress, else what is transcoding, else Emby's latest activity entry; the week's most watched, a title at a time (tap for the next); and **Update** when Emby has one, which opens its release notes. Links in the notes read as plain text, since the widget opens no pages.
@@ -33,8 +33,6 @@ The Emby widget built into Dashledge becomes this plugin. Installing it from the
 
 - The data comes from a connector Dashledge runs, not a collector on this Mac. Artwork comes through Dashledge's image cache instead of files on disk.
 - Links in release notes read as plain text.
-- Solid fills replace the gradients behind the parts that move every frame (the ticker, the sliding cards and the rail), and the page's glow behind them is a solid colour.
-- It has its own mark and icon instead of a drawing of Emby's logo.
 
 ## What it may do
 
@@ -50,8 +48,9 @@ The Emby widget built into Dashledge becomes this plugin. Installing it from the
 
 One connector serves every placement on a connection. The last reading (without release notes) is stored, up to 128 KiB, so a restart shows it at once, marked as the last reading until Emby answers.
 
-The icon and mark are original, in Emby's green. They aren't Emby's logo, and this plugin is not made by or affiliated with Emby LLC. Release notes are rendered with [marked](https://github.com/markedjs/marked) (MIT, `view/marked.LICENSE.txt`).
+The icon is Emby's logo from [Simple Icons](https://simpleicons.org), under CC0 (`Simple-Icons-LICENSE.md`), as the built-in widget used it; the header's diamond is drawn in CSS. This plugin is not made by or affiliated with Emby LLC. Release notes are rendered with [marked](https://github.com/markedjs/marked) (MIT, `view/marked.LICENSE.txt`).
 
 ## Changes
 
+- **1.0.1:** The built-in widget's look is back: Emby's logo as the icon, the green diamond and **emby** wordmark in the header, the page's green glow, the gradients on the cards, playback bars, rail and ranking, and the ticker's faded edges. The ones behind anything that moves are painted once into pictures, so the view stays smooth.
 - **1.0.0:** First release, replacing the Emby widget built into Dashledge, with its design: the poster wall of who's watching with stream details, the bitrate trend, running tasks, the week's most watched, update release notes, and the recently added ticker. Reads Emby through a connector instead of a collector. Adds **Show who's watching**, on by default. Needs Dashledge 0.44.0.
