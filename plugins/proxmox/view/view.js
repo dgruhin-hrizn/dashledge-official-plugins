@@ -70,6 +70,82 @@
     if (!frame && g.value !== g.target) frame = requestAnimationFrame(animate);
   }
 
+  // ---- Backdrops -----------------------------------------------------------
+  // The trend panel sits behind the trace highlight, whose sweep repaints the chart every frame
+  // while the cluster is live, and a busy node's beacon repaints its card every frame. Inside
+  // Dashledge a CSS or SVG gradient there would be painted again with them, slowly enough to
+  // stall the view, so the bundled widget's gradients are painted here once, in the user's
+  // colours, into pictures the CSS lays under them (--pve-art-trend, --pve-art-node) and the
+  // area's #wash pattern shows. They are painted again only when a size or a colour changes.
+  const backdrops = {};
+  function resolved(token, fallback) {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(' + token + ')';
+    probe.hidden = true;
+    document.body.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value || fallback;
+  }
+  function rgba(token) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = resolved(token, 'transparent');
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return {r, g, b, a: a / 255};
+  }
+  const tone = ({r, g, b, a}, alpha = a) => 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  // CSS's `linear-gradient(DEGdeg, …)`.
+  function linear(ctx, w, h, degrees, stops) {
+    const angle = degrees * Math.PI / 180, dx = Math.sin(angle), dy = -Math.cos(angle);
+    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+    const gradient = ctx.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
+    for (const [at, colour] of stops) gradient.addColorStop(at, colour);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+  }
+  // Paints `draw` into a canvas of the given size and hands `apply` its data URL, unless
+  // the same size and colours were painted last time.
+  function picture(name, width, height, palette, draw, apply) {
+    if (!width || !height) return;
+    // A smooth gradient loses nothing at a lower resolution; the browser stretches it back.
+    const shrink = Math.min(1, 640 / Math.max(width, height));
+    const w = Math.max(1, Math.round(width * shrink)), h = Math.max(1, Math.round(height * shrink));
+    const key = w + 'x' + h + '|' + palette;
+    if (backdrops[name] === key) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    draw(ctx, w, h);
+    backdrops[name] = key;
+    apply(canvas.toDataURL('image/png'));
+  }
+  function backdrop(name, element, degrees, lit, dim) {
+    if (!element) return;
+    const {width, height} = element.getBoundingClientRect();
+    const stops = [[0, tone(lit)], [1, tone(dim)]];
+    picture(name, width, height, stops.join(), (ctx, w, h) => linear(ctx, w, h, degrees, stops),
+      data => root.style.setProperty('--pve-art-' + name, 'url(' + data + ')'));
+  }
+  function paintBackdrops() {
+    const colours = ['--pve-trend-lit', '--pve-trend-dim', '--pve-node-lit', '--pve-node-dim', '--pve-cpu'].map(rgba);
+    if (colours.some(c => !c)) return;
+    const [trendLit, trendDim, nodeLit, nodeDim, cpu] = colours;
+    backdrop('trend', document.querySelector('.trend'), 130, trendLit, trendDim);
+    // Node cards on a page share one size, so they share one picture.
+    backdrop('node', el('nodes').firstElementChild, 115, nodeLit, nodeDim);
+    // The area's wash runs from the highlight at the area's peak to almost nothing at its base;
+    // the #wash pattern stretches it over the area's own box, as the bundled widget's did.
+    const wash = [[0, tone(cpu, .38)], [1, tone(cpu, .015)]];
+    picture('wash', 1, 128, wash.join(), (ctx, w, h) => linear(ctx, w, h, 180, wash),
+      data => el('wash-art').setAttribute('href', data));
+  }
+
   function nodeCard(n) {
     const row = M.nodeCard(n), card = document.createElement('article');
     card.className = 'node';
@@ -167,6 +243,7 @@
       return box.height > 0 && (first.top < box.top - 1 || last.bottom > box.bottom + 1);
     };
     if ([...el('nodes').children].some(cut)) root.dataset.cramped = 'nodes';
+    paintBackdrops();
   }
 
   async function retry() {

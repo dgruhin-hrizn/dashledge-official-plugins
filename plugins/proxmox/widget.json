@@ -3,7 +3,7 @@
   "id": "plugin.dashledge.proxmox",
   "title": "Proxmox",
   "description": "Your Proxmox VE cluster at a glance: running VMs, CPU and memory with a ten-minute trend, and every node’s health.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "category": "Servers & storage",
   "icon": "icon.svg",
   "license": "MIT",

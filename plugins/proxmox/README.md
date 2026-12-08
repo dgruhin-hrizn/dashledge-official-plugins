@@ -20,7 +20,7 @@ The view changes with the section's size:
 
 The header says **Live**, **Stale** (no new reading for 20 seconds, so it shows the last one) or **Offline**. When the token, its permission or the address is wrong, the notice says which and offers **Check connection**; otherwise it offers **Retry**.
 
-The design is the one Dashledge's built-in Proxmox widget had: warm dark cards, a cream card for the VM count, and Proxmox's orange for CPU. Dashledge's highlight colour, General's or the placement's own, replaces the orange when you set one.
+The design is the one Dashledge's built-in Proxmox widget had: Proxmox's logo in the header, warm dark cards with gradient surfaces, a cream card for the VM count, and Proxmox's orange for CPU, with a wash under the CPU trend. Dashledge's highlight colour, General's or the placement's own, replaces the orange when you set one, and tints the gradients and the wash. Dashledge's text colour is the ink. The trend panel, the node cards and the wash sit behind parts that move every frame (the trend's highlight, a busy node's beacon), so their gradients are painted once into pictures in your colours, and the moving parts never repaint a gradient.
 
 ### What the built-in widget had that this doesn't
 
@@ -59,9 +59,10 @@ The connector makes these requests, all `GET`:
 
 `tests/proxmox.test.mjs` runs the connector against replies recorded from a two-node Proxmox VE 9 cluster by `scripts/record-proxmox.sh`, which replaces node, guest, storage and cluster names with placeholders.
 
-Proxmox and Proxmox VE are trademarks of Proxmox Server Solutions GmbH. This plugin is not made by or affiliated with Proxmox Server Solutions. Its icon is drawn for Dashledge.
+Proxmox and Proxmox VE are trademarks of Proxmox Server Solutions GmbH. This plugin is not made by or affiliated with Proxmox Server Solutions. Its icon (`icon.svg`) and the header mark are the Proxmox logo from [Simple Icons](https://simpleicons.org), under CC0 (`view/Simple-Icons-LICENSE.md`).
 
 ## Changes
 
+- **1.0.2:** The built-in widget's look is back: Proxmox's logo in the header and the Plugin Directory, and the gradients on the trend panel, under the CPU trend and on the node cards, now in your highlight colour.
 - **1.0.1:** The trend's moving highlight no longer paints a black block in Chromium-based views (Dashledge on Windows). A Stale or error notice sits on one line with its button and no longer cuts off the top row; in the short layouts it takes the place of the nodes-online line. Its text always ends a sentence before "Showing the last reading".
 - **1.0.0:** First release. It replaces the Proxmox widget built into Dashledge, with the same design, and reads the cluster through a connector. GPU load over SSH is dropped; Host Helper reports it instead.
