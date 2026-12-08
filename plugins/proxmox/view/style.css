@@ -109,7 +109,6 @@ html[data-layout=tall] .overview{flex:1}
 html[data-layout=tall] .overview .metrics{flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
 html[data-layout=tall] .trend{grid-column:1/-1;grid-row:2;min-height:calc(100px*var(--dl-scale));border-top:1px solid var(--pve-edge)}
 html[data-layout=tall] .vitals{grid-column:2;grid-row:1}
-   leave the last one half off the edge; more than fit still scroll. */
 @media(max-height:479px){html[data-layout=tall] .trend{display:none}}
 html[data-layout=tall] .fleet-head{gap:.5em}
 html[data-layout=tall] .fleet-head h2{display:none}
