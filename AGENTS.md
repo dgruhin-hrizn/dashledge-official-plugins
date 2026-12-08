@@ -50,7 +50,13 @@ The Dashledge repository's `AGENTS.md` (section *First-party and third-party plu
   - Lay out for the full Edge (2560 × 720) and a compact placement. Stack, or leave out whole secondary pieces, before shrinking the reading. Nothing is cut by its container's edge.
   - Hit areas are at least `var(--dl-tap)`. Label icon buttons, and show pressed and focus states.
   - Use tabular digits, or a fixed box per value, and reserve space for live values. Distinguish loading, empty, unavailable and stale.
-  - No CSS gradient on or behind anything that changes every frame, and no canvas gradients or `shadowBlur` in a frame loop. A static gradient behind static content is fine.
+  - No CSS gradient on or behind anything that changes every frame, and no canvas gradients or `shadowBlur` in a frame loop. A static gradient behind static content is fine. Where a gradient has to sit behind something that moves, paint it once into a picture with a canvas, lay it in as a CSS variable (`url(data:…)`), and paint it again only when its size or colours change. The oMLX view's backdrops (`plugins/omlx/view/view.js`) show how.
+- **Use the product's own logo, credited.** Kit or brand-led, the plugin's `icon.svg` and its header mark may be the product's logo or wordmark. So may a maker's mark the view shows for what it reports, such as NVIDIA's on an NVIDIA GPU or Apple's on Apple silicon.
+  - Take an openly licensed copy where one exists, such as [Simple Icons](https://simpleicons.org) (CC0), with its licence file beside it. Otherwise use the product's own published logo file.
+  - The README credits each logo, names its owner as the trademark holder, and says the plugin is not made by or affiliated with them.
+  - Give a mark a fallback where it might not draw: the maker's name for a character only one platform's fonts have, or for a picture that fails to load.
+  - Keep it legible in light and dark mode. A white wordmark needs a dark copy for light mode.
+  - Only logos. Don't copy the product's illustrations, screenshots, icons or other artwork: draw your own.
 
 #### The Dashledge kit
 
@@ -62,7 +68,7 @@ The Dashledge repository's `AGENTS.md` (section *First-party and third-party plu
 - **Take the product's real tokens.** Read colours, radii and type from the product's own source, CSS or published design system, never by eye. List each value and where it came from in a comment at the top of `view/style.css`.
 - **Keep its identity, not its age.** Use what makes the product recognisable: its palette, status words and signature components, such as UniFi's device table or Plex's Now Playing card. Where the product's own interface is modern, follow it closely. Where it is dated, as Pi-hole's AdminLTE pages are, keep the identity and redesign the rest in a current design language: clear hierarchy, generous spacing, restrained surfaces and one strong reading.
 - **Show only real data.** Show only what the plugin's data supplies. Leave a panel out rather than fill it with made-up numbers.
-- **Never copy marks or artwork.** No logos, wordmarks, icons or illustrations taken from the product. Draw your own, or use the plugin's own `icon.svg`. An openly licensed icon set the product also uses, such as Font Awesome Free, is fine with its credit in the README.
+- **Draw your own artwork.** Apart from the product's logo (see The look), take no icons or illustrations from the product. Draw your own. An openly licensed icon set the product also uses, such as Font Awesome Free, is fine with its credit in the README.
 - **Fonts:**
   - Bundle the product's typeface in `view/fonts/` only under the OFL or Apache 2.0, with its licence file beside it. Views have no network.
   - Subset it to what the view uses.
@@ -72,7 +78,7 @@ The Dashledge repository's `AGENTS.md` (section *First-party and third-party plu
   - Add an **Appearance** placement setting, a `choice` with `auto` (Automatic, the default), `light` and `dark`. Automatic follows `state.theme.mode`.
   - A product with one mode only, such as Plex, stays in that mode, and the README says so.
 - **Keep its own names.** Prefix the view's own custom properties, as in `--ph-text`, so they can't collide with what Dashledge sets on the root.
-- **Credit the source.** The README credits the brand's colours and fonts, and says the plugin is not made by or affiliated with the product's maker.
+- **Credit the source.** The README credits the brand's colours, fonts and logo, and says the plugin is not made by or affiliated with the product's maker.
 
 ### Behaviour
 
@@ -113,3 +119,5 @@ The Dashledge repository's `AGENTS.md` (section *First-party and third-party plu
 4. Tag and list it as above.
 
 A plugin that replaces a bundled Dashledge widget also needs a Dashledge pull request. It retires the bundled package and carries over existing placements and saved connections.
+
+The plugin keeps the bundled widget's look: its logos and marks, gradients, glows and layout. It changes only what this spec requires, such as taking colour from the `--dl-*` tokens, painting a gradient once where something moves over it, and meeting the tap and size rules. Compare the two side by side in the plugin gallery before the pull request, and list in it anything that changed on purpose.
