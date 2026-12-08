@@ -16,7 +16,9 @@ The server's name in the header opens its address, oMLX version, uptime and stat
 
 The layout follows the section: the full Edge shows everything; compact, narrow, short and strip sections drop the machine line, the notices and the secondary panels before they shrink a reading, and show resident models as a row of type glyphs with their sizes. The smallest short section keeps the live decode reading and one column of models, and moves **Retry** into the panel.
 
-The look is the bundled oMLX widget's, in Dashledge's kit: Dashledge's text and highlight colours (General's, or the placement's own), with one hue per model type (language, vision, embedding, speech, reranker) so the memory bar, legend and cards agree.
+The look is the bundled oMLX widget's, with oMLX's own logo and its gradient surfaces, in Dashledge's text and highlight colours (General's, or the placement's own). One hue per model type (language, vision, embedding, speech, reranker) keeps the memory bar, legend and cards in agreement. The gradients behind the live decode reading are painted once into a picture in those colours, so the moving reading never repaints a gradient.
+
+The oMLX logo (`icon.svg`, `view/omlx-icon.svg`) comes from [oMLX](https://github.com/jundot/omlx) under the Apache License 2.0, in `view/omlx-icon.LICENSE`.
 
 ## Connecting
 
@@ -69,4 +71,5 @@ When you install it from the Plugin Directory, Dashledge moves your oMLX placeme
 
 ## Changes
 
+- **1.0.1:** The bundled widget's look is back: oMLX's logo in the header and the Plugin Directory, and the gradients on the page, the live decode card, the panels and the model cards, now in your text and highlight colours.
 - **1.0.0:** First release, ported from Dashledge's bundled oMLX widget 1.5.0. Live decode, models with Load and Unload, memory and 7-day usage for up to 20 oMLX servers, with the Mac's chip, cores and GPU load from Dashledge Host Helper.

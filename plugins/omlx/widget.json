@@ -3,7 +3,7 @@
   "id": "plugin.dashledge.omlx",
   "title": "oMLX",
   "description": "Live decode speed, loaded models, memory and 7-day usage from your oMLX servers, with Load and Unload, and the Mac’s chip and GPU.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "category": "AI & development",
   "icon": "icon.svg",
   "license": "MIT",

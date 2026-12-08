@@ -6,8 +6,10 @@
    model from an embedding model across the memory bar, legend and cards.
    The look is dark only, like the bundled widget; in Dashledge's light mode the text stays light.
    Every view token is prefixed --om-, so nothing collides with what Dashledge sets on the root.
-   No gradient sits on or behind the live decode reading or the chart; the pulse at the chart's
-   head only scales and fades. Sizes follow the bundled widget's DESIGN.md: the live decode
+   The page and the decode card sit behind the live decode reading, which repaints every frame
+   while it moves, so their gradients are pictures view.js paints once in the user's colours
+   (--om-art-*), never CSS gradients. The other surfaces' gradients sit behind content that
+   changes only with a snapshot. The pulse at the chart's head only scales and fades. Sizes follow the bundled widget's DESIGN.md: the live decode
    reading 96 px or more on the Edge, secondary figures 28 px or more, nothing under 21 px, and
    names truncate but numbers never do. */
 :root {
@@ -51,7 +53,7 @@ body {
   grid-template-rows: calc(78px*var(--dl-scale)) minmax(0, 1fr);
   gap: calc(15px*var(--dl-scale));
   padding: 0 calc(18px*var(--dl-scale)) calc(18px*var(--dl-scale));
-  background: var(--om-base);
+  background: var(--om-art-page, none) 0 0 / 100% 100% no-repeat, var(--om-base);
 }
 .sprites { position: absolute; width: 0; height: 0; overflow: hidden; }
 button {
@@ -107,7 +109,7 @@ nav button[aria-pressed="true"] { color: var(--om-text); background: var(--om-se
 .overview, .models-view, .usage-view, .server-picker { height: 100%; min-height: 0; min-width: 0; }
 .surface {
   min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--om-line); border-radius: var(--om-radius);
-  padding: 0; background: var(--om-surface);
+  padding: 0; background: linear-gradient(145deg, var(--om-surface-lit), var(--om-surface) 85%);
   box-shadow: 0 calc(6px*var(--dl-scale)) calc(18px*var(--dl-scale)) #0003, inset 0 1px 0 #ffffff0a;
 }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: calc(9px*var(--dl-scale)); min-width: 0; }
@@ -142,7 +144,7 @@ nav button[aria-pressed="true"] { color: var(--om-text); background: var(--om-se
 
 .decode {
   display: grid; grid-template-rows: auto minmax(0, 1fr) calc(48px*var(--dl-scale)) auto; gap: calc(7.5px*var(--dl-scale)); padding: calc(19.5px*var(--dl-scale)) calc(22.5px*var(--dl-scale)) calc(12px*var(--dl-scale));
-  background: var(--om-surface-lit);
+  background: var(--om-art-decode, none) 0 0 / 100% 100% no-repeat, var(--om-surface-lit);
 }
 .instrument { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(18px*var(--dl-scale)); min-width: 0; }
 .reading-block { flex: none; display: flex; flex-direction: column; gap: calc(4.5px*var(--dl-scale)); }
@@ -300,7 +302,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   grid-template-rows: repeat(var(--om-model-rows, 3), minmax(0, 1fr)); gap: calc(10.5px*var(--dl-scale)); }
 .card { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-columns: calc(42px*var(--dl-scale)) minmax(0, 1fr) auto;
   grid-template-rows: auto auto minmax(0, 1fr); gap: calc(4.5px*var(--dl-scale)) calc(12px*var(--dl-scale)); align-items: center; padding: calc(12px*var(--dl-scale)) calc(15px*var(--dl-scale));
-  border: 1px solid var(--om-line); border-radius: calc(15px*var(--dl-scale)); background: var(--om-surface); }
+  border: 1px solid var(--om-line); border-radius: calc(15px*var(--dl-scale)); background: linear-gradient(145deg, var(--om-surface-lit), var(--om-surface)); }
 .card[data-busy="true"] { border-color: var(--om-accent-edge); }
 .card[data-state="unloaded"] { border-style: dashed; border-color: var(--om-dash); background: var(--om-surface-dim); }
 .card[data-selected="true"] { border-style: solid; border-color: var(--dl-accent); }

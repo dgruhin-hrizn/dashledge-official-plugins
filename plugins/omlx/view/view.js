@@ -104,6 +104,83 @@
     probe.remove();
     return value || fallback;
   }
+  // ---- Backdrops -----------------------------------------------------------
+  // The page and the decode card sit behind the live decode reading, which repaints every frame
+  // while it moves. Inside Dashledge a CSS gradient there would be painted again with it, slowly
+  // enough to stall the view, so their gradients are painted here once, in the user's colours,
+  // into a picture the CSS lays under them (--om-art-page, --om-art-decode). They are painted
+  // again only when the card's size or the colours change.
+  const backdrops = {};
+  function rgba(token) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = resolved(token, "transparent");
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, a: a / 255 };
+  }
+  const tone = ({ r, g, b, a }, alpha = a) => "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  // CSS's `radial-gradient(ellipse at X Y, colour, transparent STOP)`: farthest-corner, with the
+  // aspect ratio closest-side would give.
+  function ellipse(ctx, w, h, fx, fy, colour, stop) {
+    const cx = fx * w, cy = fy * h;
+    const sideX = Math.min(Math.abs(cx), Math.abs(w - cx)), sideY = Math.min(Math.abs(cy), Math.abs(h - cy));
+    const k = sideX > 0 && sideY > 0 ? sideX / sideY : 1;
+    let far = -1, radius = 0;
+    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) {
+      const d = Math.hypot(x - cx, y - cy);
+      if (d > far) { far = d; radius = Math.hypot((x - cx) / k, y - cy); }
+    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(k, 1);
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    gradient.addColorStop(0, tone(colour));
+    gradient.addColorStop(stop, tone(colour, 0));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-cx / k, -cy, w / k, h);
+    ctx.restore();
+  }
+  // CSS's `linear-gradient(DEGdeg, …)`.
+  function linear(ctx, w, h, degrees, stops) {
+    const angle = degrees * Math.PI / 180, dx = Math.sin(angle), dy = -Math.cos(angle);
+    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+    const gradient = ctx.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
+    for (const [at, colour] of stops) gradient.addColorStop(at, tone(colour));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+  }
+  function paintBackdrop(name, element, palette, draw) {
+    if (!element) return;
+    const { width, height } = element.getBoundingClientRect();
+    if (!width || !height) return;
+    // A smooth gradient loses nothing at a lower resolution; the browser stretches it back.
+    const shrink = Math.min(1, 640 / Math.max(width, height));
+    const w = Math.max(1, Math.round(width * shrink)), h = Math.max(1, Math.round(height * shrink));
+    const key = w + "x" + h + "|" + palette;
+    if (backdrops[name] === key) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    draw(ctx, w, h);
+    backdrops[name] = key;
+    root.style.setProperty("--om-art-" + name, "url(" + canvas.toDataURL("image/png") + ")");
+  }
+  function paintBackdrops() {
+    const line = rgba("--om-line"), lit = rgba("--om-surface-lit"), surface = rgba("--om-surface");
+    if (!line || !lit || !surface) return;
+    const palette = [line, lit, surface].map((colour) => tone(colour)).join(" ");
+    paintBackdrop("page", document.body, palette, (ctx, w, h) => ellipse(ctx, w, h, .4, -.3, line, .6));
+    paintBackdrop("decode", document.querySelector(".decode"), palette, (ctx, w, h) => {
+      linear(ctx, w, h, 120, [[0, lit], [1, surface]]);
+      ellipse(ctx, w, h, .8, .1, line, .65);
+    });
+  }
+
   function setWidth(node, portion) {
     const value = portion == null ? "0%" : Math.max(0, Math.min(1, portion)) * 100 + "%";
     if (node.style.width !== value) node.style.width = value;
@@ -951,6 +1028,10 @@
   }
 
   function render() {
+    renderView();
+    paintBackdrops();
+  }
+  function renderView() {
     measure();
     const servers = snapshot?.servers ?? [];
     const server = servers.find(({ address }) => address === selected) ?? servers[0];
