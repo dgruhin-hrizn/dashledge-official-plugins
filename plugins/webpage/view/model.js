@@ -1,6 +1,7 @@
 // Web page: the view's pure logic, tested by tests/webpage.test.mjs. Dashledge lays the page
 // itself over this view on the Edge (the `webview` capability); the view draws what sits
-// under it (a note when the page can't show) and, if the placement wants it, a bar of controls.
+// under it (a note when the page can't show) and, if the placement wants them, its controls:
+// a bar along the bottom, or the same buttons in a column down the right edge.
 var WebpageModel = (() => {
   const RELOADS = {'1': 1, '5': 5, '15': 15, '60': 60};
   // How often to reload the page, in milliseconds, or 0 for never.
@@ -10,9 +11,17 @@ var WebpageModel = (() => {
     const percent = Number(value);
     return Number.isFinite(percent) ? Math.min(200, Math.max(50, Math.round(percent))) / 100 : 1;
   };
-  const barShown = controls => controls !== 'none';
-  // What to leave uncovered under the page: the bar's height, in the view's CSS pixels.
-  const insets = (controls, barHeight) => barShown(controls) ? {bottom: Math.max(0, Math.round(barHeight))} : {};
+  // Where the placement's controls go beside the page: 'bar' along the bottom, 'side' down the
+  // right edge, or 'none'.
+  const chrome = controls => controls === 'none' ? 'none' : controls === 'side' ? 'side' : 'bar';
+  // What to leave uncovered beside the page, in the view's CSS pixels: the bar's height under
+  // it, or its width to the right.
+  const insets = (shows, size) => {
+    const px = Math.max(0, Math.round(size));
+    if (shows === 'bar') return {bottom: px, right: 0};
+    if (shows === 'side') return {bottom: 0, right: px};
+    return {};
+  };
   // The note under the page, for each reason it isn't showing. `null` while it shows.
   function note(state) {
     const host = state.host || '';
@@ -39,5 +48,5 @@ var WebpageModel = (() => {
     return DONE[action] ? {kind: 'done', text: DONE[action]} : null;
   }
   const FEEDBACK_MS = 2500;
-  return {reloadMs, zoom, barShown, insets, note, feedback, FEEDBACK_MS};
+  return {reloadMs, zoom, chrome, insets, note, feedback, FEEDBACK_MS};
 })();

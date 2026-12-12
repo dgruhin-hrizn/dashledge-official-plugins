@@ -3,7 +3,7 @@
   "id": "plugin.dashledge.webpage",
   "title": "Web page",
   "description": "A live web page on the Edge: Grafana, Home Assistant, a router or NAS admin page. Tap, scroll, type and sign in by touch.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "category": "Productivity",
   "icon": "icon.svg",
   "license": "MIT",
@@ -62,6 +62,7 @@
       "default": "bar",
       "options": [
         {"value": "bar", "label": "Bar along the bottom"},
+        {"value": "side", "label": "Down the right edge"},
         {"value": "none", "label": "Hidden: the page fills the tile"}
       ],
       "help": "Back, Home, Reload, Esc and the keyboard. Kiosk and full-screen pages expect an Esc key the Edge doesn’t have."

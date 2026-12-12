@@ -1,18 +1,20 @@
 // Web page view. Dashledge shows the page over this view on the Edge; the view asks for it,
-// keeps the zoom, reload and bar in step with the placement's settings, and runs the bar.
+// keeps the zoom, reload and controls in step with the placement's settings, and runs them.
 (() => {
   const M = WebpageModel, $ = id => document.getElementById(id);
   const D = window.Dashledge;
   let settings = {}, page = D.webview.state, reloadTimer = 0, shownKey = '', said = null, sayTimer = 0;
 
   function place() {
-    const controls = settings.controls || 'bar';
-    $('bar').hidden = !M.barShown(controls);
-    const height = $('bar').hidden ? 0 : $('bar').getBoundingClientRect().height;
-    const key = JSON.stringify([controls, height, settings.zoom]);
+    const shows = M.chrome(settings.controls);
+    $('bar').hidden = shows === 'none';
+    $('page').dataset.chrome = shows;
+    const box = $('bar').getBoundingClientRect();
+    const size = shows === 'bar' ? box.height : shows === 'side' ? box.width : 0;
+    const key = JSON.stringify([shows, size, settings.zoom]);
     if (key === shownKey) return;
     shownKey = key;
-    D.webview.show({insets: M.insets(controls, height), zoom: M.zoom(settings.zoom)}).catch(error => console.warn('Web page:', error.message));
+    D.webview.show({insets: M.insets(shows, size), zoom: M.zoom(settings.zoom)}).catch(error => console.warn('Web page:', error.message));
   }
 
   function draw() {
@@ -39,15 +41,21 @@
   }
 
   // Say in the bar what a button did, or why Dashledge turned it down, for a moment.
-  function say(next) {
+  // Down the right edge there's no room for the words, so the button itself turns red when
+  // Dashledge turned it down.
+  let saidBy = null;
+  function say(next, id) {
     clearTimeout(sayTimer);
+    if (saidBy) delete saidBy.dataset.status;
     said = next;
+    saidBy = next && id ? $(id) : null;
+    if (saidBy) saidBy.dataset.status = next.kind;
     draw();
-    if (next) sayTimer = setTimeout(() => { said = null; draw(); }, M.FEEDBACK_MS);
+    if (next) sayTimer = setTimeout(() => { said = null; if (saidBy) delete saidBy.dataset.status; saidBy = null; draw(); }, M.FEEDBACK_MS);
   }
   const act = (id, run) => $(id).addEventListener('click', () => run().then(
-    () => say(M.feedback(id)),
-    error => say(M.feedback(id, error))));
+    () => say(M.feedback(id), id),
+    error => say(M.feedback(id, error), id)));
   act('back', () => D.webview.back());
   act('forward', () => D.webview.forward());
   act('home', () => D.webview.home());
@@ -61,9 +69,11 @@
     const changed = JSON.stringify(next) !== JSON.stringify(settings);
     settings = next;
     document.documentElement.dataset.mode = state.theme?.mode || 'dark';
-    if (changed) { place(); schedule(); }
+    if (!changed) return;
+    place(); schedule();
   });
   D.webview.onChange(state => { page = state; draw(); });
-  new ResizeObserver(() => { shownKey = ''; place(); }).observe($('bar'));
+  const resized = new ResizeObserver(() => { shownKey = ''; place(); });
+  resized.observe($('bar'));
   draw();
 })();

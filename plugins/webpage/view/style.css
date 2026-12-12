@@ -1,6 +1,8 @@
 /* Web page. Built on the Dashledge kit: --dl-* sizes, colours and states. The page itself is a
-   native view Dashledge lays over .page; this view draws only what's under it and the bar. */
-:root{--s:var(--dl-scale);--wp-bar:calc(64px*var(--s));--wp-pad:calc(16px*var(--s))}
+   native view Dashledge lays over .page; this view draws only what's under it and the bar,
+   along the bottom or down the right edge. */
+:root{--s:var(--dl-scale);--wp-bar:calc(64px*var(--s));--wp-pad:calc(16px*var(--s));
+  --wp-strip:max(calc(56px*var(--s)),calc(var(--dl-tap) + 8px*var(--s)))}
 html,body{height:100%;margin:0;overflow:hidden}
 .page{position:relative;height:100%;display:flex;flex-direction:column}
 .under{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10px*var(--s));
@@ -20,6 +22,18 @@ html,body{height:100%;margin:0;overflow:hidden}
 .where[data-status]{color:var(--dl-text);font-weight:600}
 .where[data-status=error]{color:var(--dl-danger)}
 .direct{flex:none;color:var(--dl-accent);font-size:var(--dl-small);font-weight:600;white-space:nowrap}
+/* A button Dashledge turned down, for a moment. */
+.bar .dl-button[data-status=error]{color:var(--dl-danger)}
+/* Down the right edge: the same buttons in a column beside the page. The host line has no
+   room there; the swipes chip shrinks to a dot. */
+.page[data-chrome=side]{flex-direction:row}
+.page[data-chrome=side] .bar{margin:0 0 0 auto;height:auto;width:var(--wp-strip);flex-direction:column;
+  padding:calc(10px*var(--s)) 0;border-top:0;border-left:1px solid var(--dl-border)}
+.page[data-chrome=side] .where{display:none}
+.page[data-chrome=side] .direct{font-size:0;width:calc(10px*var(--s));height:calc(10px*var(--s));border-radius:50%;background:var(--dl-accent)}
+.page[data-chrome=side] #escape{margin-top:auto}
+@media (max-height:420px){.page[data-chrome=side] .bar #forward{display:none}}
+@media (max-height:350px){.page[data-chrome=side] .bar #home{display:none}}
 /* A narrow tile keeps the controls and drops the host first. */
 @media (max-width:520px){.where:not([data-status]){display:none}.bar #forward{display:none}}
 @media (max-width:360px){.bar #home{display:none}}
